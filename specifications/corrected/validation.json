@@ -1,0 +1,27 @@
+{
+  "validator": {
+    "name": "Swagger Validator (swagger-validator-v2, swagger-parser)",
+    "image": "swaggerapi/swagger-validator-v2:v2.1.9",
+    "endpoint": "POST /validator/debug",
+    "options": "defaults"
+  },
+  "validated_on": "2026-12-27T20:56:09+01:00",
+  "files": {
+    "user-management-openapi.json": {
+      "messages": [],
+      "schemaValidationMessages": []
+    },
+    "user-management-openapi.yaml": {
+      "messages": [],
+      "schemaValidationMessages": []
+    },
+    "user-management-swagger.json": {
+      "messages": [],
+      "schemaValidationMessages": []
+    },
+    "user-management-swagger.yaml": {
+      "messages": [],
+      "schemaValidationMessages": []
+    }
+  }
+}

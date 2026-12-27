@@ -1,0 +1,53 @@
+# RESTgym API manifest
+manifest_version: 1
+
+id: user-management
+name: User Management
+version: "1.0.0-SNAPSHOT"         # commit 56b4a46
+description: User management microservice with role-based access control.
+domain: user-management
+license: MIT
+repository: https://github.com/andreagiassi/microservice-rbac-user-management
+technology:
+  language: java
+  framework: Spring Boot          # 2.2.4
+  database: MySQL
+
+original_specification:           # Swagger 2.0, served by the API at /v2/api-docs (springfox)
+  version: "2.0"
+  format: json
+  origin: generated
+  created_by: springfox 2.9.2
+  file: original/user-management-swagger.json
+  source: "runtime: /v2/api-docs"
+
+authentication: none
+
+# The error is the message of the exception. The clients that accept only HTML get it in a page. The values are replaced
+# (usernames, emails, names of roles and permissions, ids)
+# Threshold: just above the highest similarity between two different failures, 0.857 (the violation of two constraints of the
+# database)
+server_errors:
+  similarity_threshold: 0.86
+  preprocessing:
+    # HTML error page of Spring Boot (for the clients that accept HTML): its message, the same of the JSON errors
+    - replace: {pattern: '(?s)^<html><body><h1>Whitelabel Error Page</h1>.*?<div>There was an unexpected error \(type=.*?, status=\d+\)\.</div>(?:<div>(.*?)</div>)?.*$', with: '\1'}
+    - replace: {pattern: '&#39;', with: "'"}
+    - replace: {pattern: '&quot;', with: '"'}
+    - json_fields: {fields: [message], min_length: 5}
+    # Values: usernames, emails, names of roles and permissions, ids
+    - replace: {pattern: '(?s)^(The username ).*( it''s already in use from another user with ID = ).*$', with: '\1<value>\2<value>'}
+    - replace: {pattern: '(?s)^(The email ).*( it''s already in use from another user with ID = ).*$', with: '\1<value>\2<value>'}
+    - replace: {pattern: '(?s)^(This email ).*( it''s already in use\.)$', with: '\1<value>\2'}
+    - replace: {pattern: '(?s)^(The user with Id = ).*( doesn''t exists)$', with: '\1<value>\2'}
+    - replace: {pattern: '(?s)^(User ).*( is secured and cannot be deleted\.)$', with: '\1<value>\2'}
+    - replace: {pattern: '(?s)^(The role ).*( already exists)$', with: '\1<value>\2'}
+    - replace: {pattern: '(?s)^(The role ).*( is in use \().*( users_roles configuration rows\))', with: '\1<value>\2<value>\3'}
+    - replace: {pattern: '(?s)^(The permission ).*( has been already associated on the role ).*$', with: '\1<value>\2<value>'}
+    - replace: {pattern: '(?s)^(Permission not found with Id = ).*( on role ).*$', with: '\1<value>\2<value>'}
+    - replace: {pattern: '(?s)^((?:User|Role) not found (?:for|with) Id = )\S+', with: '\1<value>'}
+    - replace: {pattern: '(?s)^(Gender string ).*( not supported)$', with: '\1<value>\2'}
+    - replace: {pattern: '(?s)^(Batch update returned unexpected row count).*?ClientPreparedStatement: (.*?);.*$', with: '\1: \2'}     # the SQL statement
+    - replace: {pattern: '(\buser_id=|\brole_id=|\bpermission_id=|\bid=)\d+', with: '\1<value>'}
+    - replace: {pattern: '(?s)(URLDecoder: .* - For input string:) .*$', with: '\1 <value>'}
+    - replace: {pattern: '(with identifier \[|User#|Role#)\d+', with: '\1<value>'}
